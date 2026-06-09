@@ -188,6 +188,8 @@ class TreeDiagram:
             level_spacing (int, optional): Spacing in pixels between levels. Defaults to 60.
             item_spacing (int, optional): Spacing in pixels between groups within a level. Defaults to 15.
             padding (int, optional): Spacing in pixels between objects within a group. Defaults to 10.
+            page_name (str, optional): The name of the page inside the diagram.
+            file (File, optional): An existing File object. Mutually exclusive with file_name and file_path
             file_name (str, optional): The name of the tree diagram.
             file_path (str, optional): The path where the tree diagram should be saved.
         """
@@ -200,10 +202,20 @@ class TreeDiagram:
         self.padding: int = kwargs.get("padding", 10)
 
         # Set up the File and Page objects
-        self.file: File = File()
-        self.file_name: str = kwargs.get("file_name", "Heirarchical Diagram.drawio")
-        self.file_path: str = kwargs.get("file_path", r"C:/")
-        self.page: Page = Page(file=self.file)
+        file = kwargs.get("file", None)
+        if file:
+            if "file_name" in kwargs or "file_path" in kwargs:
+                raise ValueError(
+                    "Cannot specify an existing File object together with file_name and file_path"
+                )
+            self.file = file
+        else:
+            self.file: File = File()
+            self.file_name: str = kwargs.get("file_name", "Hierarchical Diagram.drawio")
+            self.file_path: str = kwargs.get("file_path", r"C:/")
+
+        page_name = kwargs.get("page_name", None)
+        self.page: Page = Page(file=self.file, name=page_name)
 
         # Set up object and level lists
         self.objects: List[NodeObject] = []
